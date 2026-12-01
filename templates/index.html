@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ judul or "Prediksi Produksi Padi" }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="badge-row">
+      <span class="pill">Machine Learning · RPL3504</span>
+      <span class="pill">Kelompok ILHAMGACOR123</span>
+      <span class="pill pill-light" id="model-versi">versi -</span>
+    </div>
+    <h1>Prediksi Produksi Tanaman Padi</h1>
+    <p class="subtitle">
+      Model Regresi Linier · 8 provinsi Sumatera · data 1993–2020
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-label">R²</span><strong id="stat-r2">-</strong></div>
+      <div class="stat"><span class="stat-label">MAE</span><strong id="stat-mae">-</strong></div>
+      <div class="stat"><span class="stat-label">RMSE</span><strong id="stat-rmse">-</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <!-- Form -->
+      <div class="card">
+        <h2>Form Prediksi</h2>
+        <p class="muted">Masukkan data luas panen dan kondisi iklim. Hasil dalam satuan ton.</p>
+
+        <form id="form-prediksi" novalidate>
+          <div class="field">
+            <label for="provinsi">Provinsi</label>
+            <select id="provinsi" name="Provinsi" required>
+              <option value="">Memuat provinsi…</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tahun">Tahun</label>
+            <input type="number" id="tahun" name="Tahun" min="1993" max="2100" step="1" value="2020" required />
+            <small class="hint">Data latih 1993–2020. Tahun di luar rentang ditandai ekstrapolasi.</small>
+          </div>
+
+          <div class="field">
+            <label for="luas-panen">Luas Panen (ha)</label>
+            <input type="number" id="luas-panen" name="Luas Panen" min="1" step="1" value="350000" required />
+          </div>
+
+          <div class="field">
+            <label for="curah-hujan">Curah Hujan (mm)</label>
+            <input type="number" id="curah-hujan" name="Curah hujan" min="0" step="1" value="1600" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="kelembapan">Kelembapan (%)</label>
+              <input type="number" id="kelembapan" name="Kelembapan" min="0" max="100" step="0.1" value="82" required />
+            </div>
+            <div class="field">
+              <label for="suhu">Suhu Rata-rata (°C)</label>
+              <input type="number" id="suhu" name="Suhu rata-rata" min="-10" max="50" step="0.1" value="26.5" required />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="tombol-prediksi">Prediksi</button>
+            <button type="reset" class="btn btn-ghost">Reset</button>
+          </div>
+        </form>
+
+        <div id="pesan-error" class="alert alert-error hidden" role="alert"></div>
+      </div>
+
+      <!-- Hasil -->
+      <div class="card card-result">
+        <h2>Hasil Prediksi</h2>
+        <div class="result-box" id="kotak-hasil">
+          <span class="result-label">Perkiraan Produksi</span>
+          <strong class="result-value" id="hasil-utama">—</strong>
+          <span class="result-unit" id="hasil-unit">ton</span>
+        </div>
+        <div class="result-meta">
+          <span class="status-badge" id="status-ekstrapolasi">Menunggu input</span>
+          <p class="muted" id="catatan-hasil">Isi form lalu klik Prediksi.</p>
+        </div>
+
+        <details class="details">
+          <summary>Lihat JSON respons</summary>
+          <pre id="json-hasil">—</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- Metrik -->
+    <section class="card">
+      <h2>Performa Model</h2>
+      <p class="muted">Dibandingkan dengan baseline <code>DummyRegressor(mean)</code> pada data uji 20%.</p>
+      <div class="table-wrap">
+        <table class="table" id="tabel-metrik">
+          <thead>
+            <tr><th>Metrik</th><th>Baseline</th><th>Regresi Linier</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>MAE (ton)</td><td>-</td><td>-</td></tr>
+            <tr><td>RMSE (ton)</td><td>-</td><td>-</td></tr>
+            <tr><td>R²</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small" id="info-cv">Cross-validation: memuat…</p>
+    </section>
+
+    <!-- Batch demo -->
+    <section class="card">
+      <h2>Demo Prediksi Batch</h2>
+      <p class="muted">Kirim beberapa observasi sekaligus ke <code>POST /predict/batch</code>.</p>
+      <button class="btn btn-secondary" id="tombol-batch">Jalankan Prediksi Batch (3 contoh)</button>
+      <div class="table-wrap">
+        <table class="table hidden" id="tabel-batch">
+          <thead>
+            <tr><th>Provinsi</th><th>Tahun</th><th>Luas Panen</th><th>Prediksi (ton)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="pesan-error-batch" class="alert alert-error hidden" role="alert"></div>
+    </section>
+
+    <!-- Dokumentasi API -->
+    <section class="card">
+      <h2>Dokumentasi Endpoint</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Method</th><th>Path</th><th>Fungsi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method get">GET</span></td><td><code>/</code></td><td>Halaman web ini</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/health</code></td><td>Status server &amp; model</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/metadata</code></td><td>Kontrak input, provinsi, metrik</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/predict</code></td><td>Prediksi satu observasi</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/predict/batch</code></td><td>Prediksi banyak observasi (maks. 500)</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/docs</code></td><td>Swagger UI (dokumentasi interaktif)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Contoh <code>POST /predict</code></h3>
+      <pre>{
+  "Provinsi": "Aceh",
+  "Tahun": 2021,
+  "Luas Panen": 350000,
+  "Curah hujan": 1600,
+  "Kelembapan": 82,
+  "Suhu rata-rata": 26.5
+}</pre>
+
+      <h3>Contoh <code>POST /predict/batch</code></h3>
+      <pre>[
+  { "Provinsi": "Aceh",  "Tahun": 2019, "Luas Panen": 300000, "Curah hujan": 1700, "Kelembapan": 82, "Suhu rata-rata": 26.5 },
+  { "Provinsi": "Lampung", "Tahun": 2019, "Luas Panen": 320000, "Curah hujan": 2000, "Kelembapan": 84, "Suhu rata-rata": 27.0 },
+  { "Provinsi": "Riau",  "Tahun": 2019, "Luas Panen": 100000, "Curah hujan": 1800, "Kelembapan": 83, "Suhu rata-rata": 26.8 }
+]</pre>
+      <p class="muted small">Buka <a href="/docs" target="_blank" rel="noopener">/docs</a> untuk mencoba endpoint langsung dari browser.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Kelompok ILHAMGACOR123 — Model AI Prediksi Produksi Padi</strong> — Regresi Linier (scikit-learn) · SEED 42</p>
+    <p class="small">
+      Anggota: M Ilham Fadli Ikbar (2411081033) · Muhammad Aufi Syahyudi (2411082027) · Ramadhan Al Fitra (2411083016)
+    </p>
+    <p class="small">
+      Dataset: Data Tanaman Padi Sumatera (8 provinsi, 1993–2020).
+      Referensi: Jobsheet RPL3504 Bab 8 &amp; 11 · James et al. (2023) · Géron (2022).
+    </p>
+    <p class="small muted">
+      Hasil prediksi bersifat asosiatif, bukan kausalitas. Tahun di luar 1993–2020 merupakan ekstrapolasi.
+    </p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

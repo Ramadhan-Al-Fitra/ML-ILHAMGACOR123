@@ -1,0 +1,80 @@
+{
+  "nama_model": "Regresi Linier - Prediksi Produksi Padi Sumatera",
+  "versi": "1.0.0",
+  "target": "Produksi",
+  "satuan_target": "ton",
+  "features": [
+    "Provinsi",
+    "Tahun",
+    "Luas Panen",
+    "Curah hujan",
+    "Kelembapan",
+    "Suhu rata-rata"
+  ],
+  "fitur_numerik": [
+    "Tahun",
+    "Luas Panen",
+    "Curah hujan",
+    "Kelembapan",
+    "Suhu rata-rata"
+  ],
+  "fitur_kategorikal": [
+    "Provinsi"
+  ],
+  "provinsi_tersedia": [
+    "Aceh",
+    "Bengkulu",
+    "Jambi",
+    "Lampung",
+    "Riau",
+    "Sumatera Barat",
+    "Sumatera Selatan",
+    "Sumatera Utara"
+  ],
+  "provinsi_acuan_onehot": "Aceh",
+  "rentang_tahun_data": [
+    1993,
+    2020
+  ],
+  "metrik_test": {
+    "MAE": 229035.3979,
+    "MSE": 90358283238.0179,
+    "RMSE": 300596.5456,
+    "R2": 0.8978
+  },
+  "metrik_baseline": {
+    "MAE": 802560.7322,
+    "MSE": 943792121294.8923,
+    "RMSE": 971489.6403,
+    "R2": -0.0675
+  },
+  "metrik_3fitur": {
+    "MAE": 241711.0798,
+    "MSE": 116815067467.7513,
+    "RMSE": 341782.193,
+    "R2": 0.8679
+  },
+  "cross_validation": {
+    "skema": "KFold(5, shuffle=True, random_state=42)",
+    "mae_rata_rata": 248584.84,
+    "mae_std": 12353.29,
+    "r2_rata_rata": 0.8825,
+    "r2_std": 0.0196
+  },
+  "koefisien_satuan_asli": {
+    "num__Tahun": 32177.03,
+    "num__Luas Panen": 2.64,
+    "num__Curah hujan": 100.86,
+    "num__Kelembapan": 4615.81,
+    "num__Suhu rata-rata": -36352.06,
+    "cat__Provinsi_Bengkulu": -774654.53,
+    "cat__Provinsi_Jambi": -667756.95,
+    "cat__Provinsi_Lampung": 329909.06,
+    "cat__Provinsi_Riau": -731416.84,
+    "cat__Provinsi_Sumatera Barat": -106344.6,
+    "cat__Provinsi_Sumatera Selatan": 261540.47,
+    "cat__Provinsi_Sumatera Utara": 684680.1
+  },
+  "intercept_satuan_asli": -63375237.05,
+  "random_state": 42
+}
