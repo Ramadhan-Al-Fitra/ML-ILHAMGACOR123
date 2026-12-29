@@ -82,24 +82,32 @@ async function kirimPrediksi(event) {
   event.preventDefault();
   sembunyikanError();
 
-  const payload = {
-    Provinsi: el("provinsi").value,
-    Tahun: Number(el("tahun").value),
-    "Luas Panen": Number(el("luas-panen").value),
-    "Curah hujan": Number(el("curah-hujan").value),
-    Kelembapan: Number(el("kelembapan").value),
-    "Suhu rata-rata": Number(el("suhu").value),
-  };
+  const inputNumerik = [
+    ["Tahun", "tahun"],
+    ["Luas Panen", "luas-panen"],
+    ["Curah hujan", "curah-hujan"],
+    ["Kelembapan", "kelembapan"],
+    ["Suhu rata-rata", "suhu"],
+  ];
 
+  const payload = { Provinsi: el("provinsi").value };
   if (!payload.Provinsi) {
     tampilkanError("Pilih provinsi terlebih dahulu.");
     return;
   }
-  for (const [k, v] of Object.entries(payload)) {
-    if (k !== "Provinsi" && (Number.isNaN(v) || v === null)) {
-      tampilkanError(`Nilai untuk "${k}" tidak valid.`);
+
+  for (const [namaField, inputId] of inputNumerik) {
+    const raw = el(inputId).value.trim();
+    if (raw === "") {
+      tampilkanError(`Nilai untuk "${namaField}" wajib diisi.`);
       return;
     }
+    const num = Number(raw);
+    if (!Number.isFinite(num)) {
+      tampilkanError(`Nilai untuk "${namaField}" tidak valid.`);
+      return;
+    }
+    payload[namaField] = num;
   }
 
   const tombol = el("tombol-prediksi");
@@ -187,5 +195,6 @@ async function jalankanBatch() {
 document.addEventListener("DOMContentLoaded", () => {
   muatMetadata();
   el("form-prediksi").addEventListener("submit", kirimPrediksi);
+  el("form-prediksi").addEventListener("reset", sembunyikanError);
   el("tombol-batch").addEventListener("click", jalankanBatch);
 });

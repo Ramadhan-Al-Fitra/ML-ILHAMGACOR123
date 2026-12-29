@@ -101,8 +101,12 @@ def _validasi(payload: dict) -> dict:
             f"Provinsi '{payload['Provinsi']}' tidak dikenal. Pilihan: {provinsi_valid}"
         )
 
+    if bersih["Tahun"] <= 0:
+        raise ModelInputError("Tahun harus > 0.")
     if bersih["Luas Panen"] <= 0:
         raise ModelInputError("Luas Panen harus > 0.")
+    if bersih["Curah hujan"] < 0:
+        raise ModelInputError("Curah hujan tidak boleh negatif.")
     if not (0 <= bersih["Kelembapan"] <= 100):
         raise ModelInputError("Kelembapan harus dalam rentang 0-100 (%).")
     if not (-10 <= bersih["Suhu rata-rata"] <= 50):
